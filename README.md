@@ -12,10 +12,13 @@ queries from a traffic snapshot. Neither exists here yet.
 ```python
 from pg_blast_radius import analyze
 
-for op in analyze("""
+for op in analyze(
+    """
     CREATE INDEX idx_users_email ON users (email);
     ALTER TABLE users ADD COLUMN token uuid DEFAULT gen_random_uuid();
-""", pg_version=16):
+""",
+    pg_version=16,
+):
     print(op.kind, op.lock.name, "rewrite=", op.rewrites_table, "blocks_writes=", op.blocks_writes)
 # CREATE_INDEX SHARE rewrite= False blocks_writes= True
 # ADD_COLUMN ACCESS_EXCLUSIVE rewrite= True blocks_writes= True
