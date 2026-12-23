@@ -125,3 +125,29 @@ missing tables give no estimate rather than a guess. Unknown rewrite (D4) is cos
 No Docker in the development environment, so `bench/validate.py` is written but NOT run. The model
 is NOT validated; every default throughput is a labelled assumption, not a measurement. The README
 quotes no measured numbers.
+
+## D13. Blast-radius model is assumption-driven, in ranges
+Blocked traffic is derived from the lock conflict matrix and the hold-time estimate, so it inherits
+D12: nothing here is measured or validated. Every output is a low/likely/high range. Queued queries
+= qps x blocked seconds, with the stated simplifications (no retries, no client timeouts, no
+randomness). I did not search for prior art for this milestone beyond D10; I make no uniqueness claim.
+
+## D14. Lock-queue pile-up
+A queued strong-lock request blocks later queries whose mode conflicts with it, so the blocked
+window is wait + hold, not hold alone. Wait is low 0, likely the longest typical blocked query, high
+a multiple of it or the user's known long transaction. The multiplier (10) and default query time
+(50 ms) are guesses. `lock_timeout` caps the wait; the high case still counts the hold (upper
+bound). Modes that block neither reads nor writes queue nothing, which is why CONCURRENTLY
+operations show zero queued queries (they can still delay DDL and VACUUM; not modelled).
+
+## D15. Traffic snapshot shape and pool flag
+Traffic JSON v1 mirrors the table snapshot's strictness. Per-class rows are optional detail: they
+supply durations and per-class counts, and may not exceed the table totals. The pool flag assumes
+one connection per queued query and ignores connections already busy, so it can under-report; the
+user supplies the limit and I do not guess one.
+
+## D16. Suggestions are text, not verified
+Only rewrites the classifier already encodes are suggested (CONCURRENTLY variants, NOT VALID then
+VALIDATE, lock_timeout). They are labelled "not verified", have caveats noted (transaction block,
+unique index), and are not re-run through the model. SET NOT NULL via a CHECK is a known pattern
+but is not encoded in the classifier, so it is not suggested.

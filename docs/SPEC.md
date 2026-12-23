@@ -1,6 +1,6 @@
 # Spec
 
-Status: milestones 1 (classification) and 2 (snapshot, hold-time model, CLI). Later milestones are listed at the end and are not implemented.
+Status: milestones 1 (classification), 2 (snapshot, hold-time model, CLI) and 3 (traffic snapshot, blast radius). Later milestones are listed at the end and are not implemented.
 
 ## Goal
 Given a Postgres migration (SQL text), report for each operation: the table-level lock it takes, what
@@ -66,8 +66,8 @@ Hold-time estimates, traffic/blast-radius, CLI, snapshot format, rewrite suggest
 
 ## Later milestones
 2. Table-size snapshot format and the hold-time model with documented assumptions.
-3. Traffic snapshot, blocked-query report including lock-queue pile-up.
-4. CLI, JSON output, and a measured validation against a real Postgres.
+3. Traffic snapshot, blocked-query report including lock-queue pile-up (done, below).
+4. A measured validation against a real Postgres (CLI and JSON output arrived in milestone 2).
 
 ## Milestone 2: snapshot, hold-time model, CLI
 
@@ -125,3 +125,68 @@ notes and `estimate` (`low`, `likely`, `high`, `basis` or null).
 `bench/validate.py` creates a synthetic table in a throwaway Postgres container (Docker), runs a
 migration, measures the time ACCESS EXCLUSIVE is held (via a blocked probe query), and prints it
 next to the model range. Status: written, non-Docker parts tested, never run so far.
+
+## Milestone 3: traffic snapshot and blast radius
+
+### Traffic snapshot (version 1, synthetic or user-exported)
+```json
+{"version": 1, "tables": [
+  {"name": "public.users", "reads_qps": 200, "writes_qps": 20,
+   "classes": [{"name": "by_id", "kind": "read", "qps": 150, "duration_ms": 3}]}]}
+```
+`classes` (each with `name`, `kind` of `read` or `write`, `qps`, optional typical `duration_ms`) is
+optional. Strict like the table snapshot (`SnapshotError`): unknown keys, wrong types, bools,
+negative, NaN or infinite numbers, duplicate tables or classes, and class qps of a kind summing to
+more than the table's `reads_qps`/`writes_qps` are errors. Table names are normalised the same way.
+
+### Blast-radius model (`pg_blast_radius.blast`)
+**Ranges from assumptions and your traffic numbers; not measured, not validated (D12, D13).**
+`blast_for_lock(lock, hold, table_traffic, assumptions)` returns, for one lock on one table, ranges
+(`low`, `likely`, `high`, each non-negative and ordered) for lock wait, blocked window, queries
+queued (reads, writes, per class) and optional pool-exhaustion and lock-timeout flags.
+`blast_radius(estimates, traffic, assumptions)` applies it to every lock an operation takes (the
+main table plus `extra_locks`, e.g. an FK's referenced table). Operations with no lock give no
+entry; a missing hold estimate or a table absent from the traffic file gives an entry with no
+numbers and a note.
+
+Model, per lock:
+1. Blocked classes come from the conflict matrix: reads if the mode conflicts with ACCESS SHARE,
+   writes if it conflicts with ROW EXCLUSIVE. A mode that blocks neither (e.g. the SHARE UPDATE
+   EXCLUSIVE taken by CONCURRENTLY operations) queues nothing.
+2. Pile-up: the lock request first waits for conflicting queries already running. A waiting
+   request makes later conflicting queries queue behind it, so they pile up during the wait too.
+   Wait: low 0; likely the longest typical `duration_ms` among the blocked classes
+   (`default_query_s`=0.05 s if none is given); high that times `long_txn_multiplier`=10, or the
+   user's `long_txn_s` if larger. `lock_timeout_s` (user) caps the wait; `may_time_out` is set when
+   the uncapped high wait exceeds it. The high case assumes the lock is acquired just before the
+   timeout, so the hold is still counted (an upper bound).
+3. Blocked window = wait + hold time (from the hold-time estimate, same low/likely/high).
+4. Queued queries = qps x blocked window, per blocked class and in total. This ignores that
+   arrivals are random, retries, client timeouts and the queue draining afterwards.
+5. Pool: each queued query is assumed to hold one connection. `max_connections` (user) gives a
+   low/likely/high flag when queued >= that limit; connections already in use are not counted, so
+   this is a lower-bound style signal.
+
+Assumptions (defaults are guesses): `default_query_s` 0.05, `long_txn_multiplier` 10. User input:
+`long_txn_s`, `lock_timeout_s`, `max_connections`. Not modelled: each statement is treated as its
+own transaction (a migration run in one transaction keeps earlier locks until commit); lock
+escalation across statements; fast-path locks; autovacuum; replicas; statements that wait for old
+snapshots (CONCURRENTLY builds). Tested properties: ranges ordered; non-decreasing in qps and in
+hold time; no queries counted for a class the lock mode does not conflict with; read-only traffic
+is unaffected by modes that do not block reads.
+
+### Suggestions
+`suggestions(op)` returns text only where the classifier already knows a rewrite, each prefixed
+"Suggestion (not verified)": CREATE/DROP INDEX and REINDEX CONCURRENTLY, REFRESH MATERIALIZED VIEW
+CONCURRENTLY, ADD CHECK/FOREIGN KEY as NOT VALID then VALIDATE CONSTRAINT (only when the original
+scans the table), and `SET lock_timeout` for any lock that blocks reads or writes. Nothing is
+checked against a database, and the blast radius of the rewrite is not recomputed.
+
+### CLI
+`analyze ... --traffic traffic.json [--max-connections N] [--lock-timeout SECONDS] [--long-txn SECONDS]`.
+The last three require `--traffic` (exit 2 otherwise). Without `--traffic` the output is unchanged.
+With it, text output gains a "Blast radius" section and JSON gains `blast_radius_disclaimer`,
+`blast_radius_assumptions` and `blast_radius`: a list of entries with `statement`, `table`, `lock`,
+`notes`, `suggestions`, `queued_queries` (null when not computable) and, when computable,
+`blocks_reads`, `blocks_writes`, `lock_wait_s`, `blocked_s`, `reads_blocked`, `writes_blocked`,
+`classes`, `may_exceed_lock_timeout`, `pool_exhaustion_risk`.
