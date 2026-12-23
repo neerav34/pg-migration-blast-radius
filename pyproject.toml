@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "pg-migration-blast-radius"
 version = "0.1.0"
-description = "Estimate the Postgres lock level of a migration and what it blocks."
+description = "Estimate the Postgres lock level and assumed lock hold time of a migration."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -21,6 +21,9 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = []
+
+[project.scripts]
+pg-blast-radius = "pg_blast_radius.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-cov", "hypothesis>=6", "ruff", "mypy", "build"]
