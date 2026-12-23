@@ -44,4 +44,4 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.mypy]
 strict = true
 python_version = "3.10"
-files = ["src"]
+files = ["src", "bench"]

@@ -1,13 +1,23 @@
 # pg-migration-blast-radius
 
-Offline, dependency-free estimate of what a Postgres migration locks. **Early work: milestone 1
-only.** It tells you the table-level lock each statement takes and whether it rewrites or scans the
-table. It does not yet estimate how long a lock is held or which queries get blocked.
+Estimate what a Postgres migration locks, and for roughly how long, from a table-size snapshot.
+**Early work: milestones 1 and 2.** The hold times are *estimates from assumed throughputs*, not
+measurements, and the model has **not yet been validated** against a real Postgres.
 
-Mapping a statement to a lock is already done well by other tools (pgfence, Squawk,
-strong_migrations); see [docs/DECISIONS.md](docs/DECISIONS.md) for an honest comparison. The goal
-of this project is the next layer: hold-time estimates from a table-size snapshot, and blocked
-queries from a traffic snapshot. Neither exists here yet.
+The original goal was "Measure how long a Postgres migration really locks production, and verify a
+safer rewrite". That is not accurate yet: nothing here measures a real server or verifies rewrites,
+so the tagline is reworded (see D10 and D12 in [docs/DECISIONS.md](docs/DECISIONS.md)).
+`bench/validate.py` is the planned measurement; it needs Docker and has not been run.
+
+This is not the first tool to look at table size: pgfence already scales risk by size and has a
+trace mode that measures on a real database, and others map statements to locks (pgfence, Squawk,
+strong_migrations). What this adds is small: an offline seconds range (low/likely/high) from
+user-tunable, documented throughput assumptions. Blocked-query/traffic analysis is not built.
+
+```console
+$ pg-blast-radius analyze migration.sql --snapshot snap.json [--pg-version 16] [--format json]
+```
+Snapshot format and every model assumption: [docs/SPEC.md](docs/SPEC.md).
 
 ```python
 from pg_blast_radius import analyze
@@ -26,6 +36,6 @@ for op in analyze(
 
 - Install from a clone: `pip install -e ".[dev]"`. Python 3.10+, no runtime dependencies.
 - Rule table and API: [docs/SPEC.md](docs/SPEC.md).
-- Limits: a hand-written classifier, not a full SQL parser. Unrecognised statements are reported as
+- Limits: lock waits and queueing are not modelled. A hand-written classifier, not a full SQL parser. Unrecognised statements are reported as
   `UNKNOWN`; unrecognised ALTER TABLE actions are assumed ACCESS EXCLUSIVE. The rules are encoded
   from the PostgreSQL manual and tested against that encoding, not yet against a live server.
