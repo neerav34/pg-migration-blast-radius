@@ -44,8 +44,11 @@ def test_matrix_symmetric():
         assert a.conflicts_with(b) == b.conflicts_with(a)
 
 
-@given(st.sampled_from(list(L)), st.sampled_from(list(L)))
-def test_stronger_conflicts_superset(a, b):
-    # a higher-numbered mode never conflicts with fewer modes than a lower one
-    if a < b:
-        assert {m for m in L if a.conflicts_with(m)} <= {m for m in L if b.conflicts_with(m)}
+def test_conflict_counts_match_manual():
+    # number of conflicting modes per row of the PostgreSQL manual's table
+    assert [sum(m.conflicts_with(o) for o in L) for m in L] == [1, 2, 4, 5, 5, 6, 7, 8]
+
+
+@given(st.sampled_from(list(L)))
+def test_everything_conflicts_with_access_exclusive(m):
+    assert m.conflicts_with(L.ACCESS_EXCLUSIVE)
