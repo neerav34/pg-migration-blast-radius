@@ -91,6 +91,4 @@ def mask(sql: str) -> str:
 
     Quoted identifiers are kept as written.
     """
-    return "".join(
-        " " if k == "comment" else "'_'" if k == "str" else t for k, t in _scan(sql)
-    )
+    return "".join(" " if k == "comment" else "'_'" if k == "str" else t for k, t in _scan(sql))

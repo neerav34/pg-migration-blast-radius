@@ -9,10 +9,11 @@ that lock blocks, and whether it rewrites or scans the table. Free, offline, std
 ## API
 ```python
 from pg_blast_radius import analyze, LockMode
+
 ops = analyze("ALTER TABLE users ADD COLUMN x int DEFAULT 0;", pg_version=16)
-ops[0].lock            # LockMode.ACCESS_EXCLUSIVE
+ops[0].lock  # LockMode.ACCESS_EXCLUSIVE
 ops[0].rewrites_table  # False
-ops[0].blocks_reads    # True
+ops[0].blocks_reads  # True
 ```
 `split_statements(sql) -> list[str]` and `LockMode.conflicts_with(other)` are also public.
 
@@ -50,6 +51,7 @@ EXCLUSIVE (INSERT/UPDATE/DELETE).
 | ALTER TABLE SET (storage param), SET STATISTICS | SHARE UPDATE EXCLUSIVE | no | no |
 | ATTACH PARTITION | SHARE UPDATE EXCLUSIVE (PG>=12), else ACCESS EXCLUSIVE | no | yes |
 | DETACH PARTITION | ACCESS EXCLUSIVE; CONCURRENTLY (PG>=14): SHARE UPDATE EXCLUSIVE | no | no |
+| VACUUM (no FULL) | SHARE UPDATE EXCLUSIVE | no | no |
 | VACUUM FULL, CLUSTER | ACCESS EXCLUSIVE | yes | yes |
 | REFRESH MATERIALIZED VIEW | ACCESS EXCLUSIVE; CONCURRENTLY: EXCLUSIVE | yes | yes |
 | CREATE TABLE | none | no | no |
