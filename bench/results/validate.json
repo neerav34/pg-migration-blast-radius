@@ -1,0 +1,182 @@
+{
+ "env": {
+  "image": "postgres:16.11",
+  "image_digest": "postgres@sha256:468e1f126ca5af849799cda06ac9b03d8090aae9fa5163408b3e8da44fad0702",
+  "server_version": "PostgreSQL 16.11 (Debian 16.11-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "vm_cpus": 2,
+  "vm_mem_bytes": 2053644288,
+  "vm_arch": "aarch64",
+  "note": "one small Docker VM (Colima, arm64 Mac); absolute seconds differ elsewhere"
+ },
+ "reps": 1,
+ "cases": [
+  {
+   "case": "set_not_null",
+   "statement": "ALTER TABLE bench_t ALTER COLUMN b SET NOT NULL",
+   "rows": 20000,
+   "table_bytes": 2228224,
+   "index_bytes": 466944,
+   "basis": "scan",
+   "times": [
+    0.00093
+   ],
+   "median": 0.00093,
+   "min": 0.00093,
+   "max": 0.00093,
+   "model": [
+    0.00657056,
+    0.019854826666666665,
+    0.09456448
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.04683999591702975
+  },
+  {
+   "case": "add_check",
+   "statement": "ALTER TABLE bench_t ADD CONSTRAINT ck CHECK (b >= 0)",
+   "rows": 20000,
+   "table_bytes": 2228224,
+   "index_bytes": 466944,
+   "basis": "scan",
+   "times": [
+    0.00104
+   ],
+   "median": 0.00104,
+   "min": 0.00104,
+   "max": 0.00104,
+   "model": [
+    0.00657056,
+    0.019854826666666665,
+    0.09456448
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.05238021048786122
+  },
+  {
+   "case": "validate_constraint",
+   "statement": "ALTER TABLE bench_t VALIDATE CONSTRAINT ck",
+   "rows": 20000,
+   "table_bytes": 2228224,
+   "index_bytes": 466944,
+   "basis": "scan",
+   "times": [
+    0.000887
+   ],
+   "median": 0.000887,
+   "min": 0.000887,
+   "max": 0.000887,
+   "model": [
+    0.00657056,
+    0.019854826666666665,
+    0.09456448
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.04467427567570472
+  },
+  {
+   "case": "create_index",
+   "statement": "CREATE INDEX bench_idx ON bench_t (b)",
+   "rows": 20000,
+   "table_bytes": 2228224,
+   "index_bytes": 466944,
+   "basis": "index_build",
+   "times": [
+    0.004072
+   ],
+   "median": 0.004072,
+   "min": 0.004072,
+   "max": 0.004072,
+   "model": [
+    0.03813706666666667,
+    0.09412896,
+    0.42137066666666667
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.04325980017201932
+  },
+  {
+   "case": "add_unique",
+   "statement": "ALTER TABLE bench_t ADD CONSTRAINT uq UNIQUE (b)",
+   "rows": 20000,
+   "table_bytes": 2228224,
+   "index_bytes": 466944,
+   "basis": "index_build",
+   "times": [
+    0.003964
+   ],
+   "median": 0.003964,
+   "min": 0.003964,
+   "max": 0.003964,
+   "model": [
+    0.03813706666666667,
+    0.09412896,
+    0.42137066666666667
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.04211243808494219
+  },
+  {
+   "case": "add_column_volatile",
+   "statement": "ALTER TABLE bench_t ADD COLUMN c double precision DEFAULT random()",
+   "rows": 20000,
+   "table_bytes": 2228224,
+   "index_bytes": 466944,
+   "basis": "rewrite",
+   "times": [
+    0.01161
+   ],
+   "median": 0.01161,
+   "min": 0.01161,
+   "max": 0.01161,
+   "model": [
+    0.03495584,
+    0.0918352,
+    0.3662112
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.12642211265397146
+  },
+  {
+   "case": "alter_type_bigint",
+   "statement": "ALTER TABLE bench_t ALTER COLUMN b TYPE bigint",
+   "rows": 20000,
+   "table_bytes": 2228224,
+   "index_bytes": 466944,
+   "basis": "rewrite",
+   "times": [
+    0.010707
+   ],
+   "median": 0.010707,
+   "min": 0.010707,
+   "max": 0.010707,
+   "model": [
+    0.03495584,
+    0.0918352,
+    0.3662112
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.11658928166977367
+  },
+  {
+   "case": "drop_column",
+   "statement": "ALTER TABLE bench_t DROP COLUMN pad",
+   "rows": 20000,
+   "table_bytes": 2228224,
+   "index_bytes": 466944,
+   "basis": "metadata",
+   "times": [
+    0.00033
+   ],
+   "median": 0.00033,
+   "min": 0.00033,
+   "max": 0.00033,
+   "model": [
+    0.001,
+    0.005,
+    0.05
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.066
+  }
+ ]
+}
