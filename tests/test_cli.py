@@ -61,15 +61,16 @@ def test_output_unchanged_without_traffic(files, capsys):
 
 def test_blast_json(files, traffic, capsys):
     argv = ["analyze", files[0], "--snapshot", files[1], "--traffic", traffic, "--format", "json"]
-    assert main([*argv, "--max-connections", "50", "--lock-timeout", "1"]) == 0
+    assert main([*argv, "--max-connections", "50", "--lock-timeout", "0.1"]) == 0
     d = json.loads(capsys.readouterr().out)
-    (b,) = d["blast_radius"]  # second statement's table is not in the snapshot: no hold estimate
+    b, nope = d["blast_radius"]
+    assert nope["queued_queries"] is None and "no hold estimate" in nope["notes"]
     assert b["table"] == "public.users" and b["lock"] == "ACCESS_EXCLUSIVE"
     q = b["queued_queries"]
     assert q["low"] <= q["likely"] <= q["high"] and q["high"] > 0
     assert b["pool_exhaustion_risk"]["high"] is True and b["may_exceed_lock_timeout"] is True
     assert any("Suggestion (not verified)" in s for s in b["suggestions"])
-    assert d["blast_radius_assumptions"]["lock_timeout_s"] == 1
+    assert d["blast_radius_assumptions"]["lock_timeout_s"] == 0.1
 
 
 def test_blast_text(files, traffic, capsys):

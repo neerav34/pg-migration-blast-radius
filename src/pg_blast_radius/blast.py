@@ -134,9 +134,7 @@ def blast_radius(
     return out
 
 
-_LT = (
-    "SET lock_timeout = '2s' before the statement and retry on failure, so it cannot queue traffic"
-)
+_LT = "SET lock_timeout (e.g. '2s') before the statement and retry on failure, so it cannot queue"
 
 
 def suggestions(op: Operation) -> tuple[str, ...]:
