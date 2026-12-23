@@ -85,3 +85,43 @@ ADD FOREIGN KEY also takes SHARE ROW EXCLUSIVE on the referenced table. This is 
 Splits on `;` outside single quotes, double quotes, dollar quotes, `--` and `/* */` comments.
 Nested block comments are supported. `E'...'` backslash escapes and psql meta commands are not
 handled (logged limitation).
+
+## D10. Prior-art re-check for hold-time estimation (milestone 2)
+Re-searched the web (WebSearch, three queries, 2026-12) for any tool that ESTIMATES lock hold time or
+migration duration from table size. Descriptions below are the tools' or third parties' own; I did
+not install or run any of them.
+
+- **pgfence**: takes a table-stats snapshot (`extract-stats`, from `pg_stat_user_tables`: rows,
+  sizes) and raises or lowers a *risk level* by table size. Its newer "trace" mode runs the
+  migration on a real Postgres in Docker, and one source says it reports a per-statement duration.
+  That is a *measured* duration on a database you give it, not an offline model. I did not find a
+  size-to-seconds formula. pgfence is the closest tool; it already does the size-aware part in
+  tiers and the measured-trace part.
+- **safe-migrate** (Rust crate): reads `pg_class.reltuples` and uses row-count thresholds for risk
+  tiers. Tiers, not time.
+- **Squawk, Atlas lint, strong_migrations**: rule/lint based; Atlas flags operations that rebuild
+  the table. No duration estimates found.
+- **Bytebase**: docs show "Expected duration" as a hand-written comment, not computed.
+- **Supabase community**: a proposal to estimate lock time from row count; not a shipped feature.
+- **pglockanalyze, pgroll, pg-osc, Xata**: not surfaced by search for this; Xata has a blog post on
+  the lock queue but no estimator that I saw. Unchecked, not ruled out.
+
+Conclusion: I found no shipped offline tool that converts a size snapshot into a seconds estimate
+with a range, but absence from search results is weak evidence, and pgfence overlaps heavily (size
+tiers plus measured traces). Positioning change: this project does NOT claim to be first or unique.
+Its narrower offering is an explicit, user-tunable, documented throughput model giving a
+low/likely/high seconds range offline. That range is an assumption-driven estimate until validated
+(see D12).
+
+## D11. Snapshot and model shape
+Snapshot JSON v1: `{"version": 1, "tables": [{"name", "rows", "bytes", "indexes": [{"name",
+"bytes"}], "partitions"?}]}`. Strict: unknown keys, wrong types, negative numbers, bools-as-ints
+and duplicate names are errors. `partitions` (optional list of child names) is validated and
+carried but not yet used by the model. Names are normalised (unquoted lowercase, `public.` default).
+The model uses table bytes (not rows) for time; rows are carried for later use. Unrecognised or
+missing tables give no estimate rather than a guess. Unknown rewrite (D4) is costed as a rewrite.
+
+## D12. Validation status
+No Docker in the development environment, so `bench/validate.py` is written but NOT run. The model
+is NOT validated; every default throughput is a labelled assumption, not a measurement. The README
+quotes no measured numbers.
