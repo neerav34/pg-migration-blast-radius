@@ -1,0 +1,42 @@
+Lock rule check on `postgres:17`: 38 statements, 38 matched, 0 mismatched.
+
+| case | predicted lock | actual lock | table rewritten (relfilenode) | result |
+|---|---|---|---|---|
+| add_column_plain | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| add_column_const_default | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| add_column_volatile | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | true | match |
+| add_column_serial | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | true | match |
+| add_column_identity | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | true | match |
+| add_column_stored | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | true | match |
+| drop_column | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| rename_column | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| set_default | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| drop_not_null | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| set_not_null | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| alter_type_int_bigint | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | true | match |
+| alter_type_varchar_widen | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| add_check | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| add_check_not_valid | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| validate_constraint | SHARE_UPDATE_EXCLUSIVE | SHARE_UPDATE_EXCLUSIVE | false | match |
+| drop_constraint | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| add_fk | SHARE_ROW_EXCLUSIVE | SHARE_ROW_EXCLUSIVE | false | match |
+| add_fk_not_valid | SHARE_ROW_EXCLUSIVE | SHARE_ROW_EXCLUSIVE | false | match |
+| add_unique | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| add_primary_key | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| add_unique_using_index | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| create_index | SHARE | SHARE | false | match |
+| create_unique_index | SHARE | SHARE | false | match |
+| drop_index | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| reindex_table | SHARE | SHARE | false | match |
+| truncate | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | true | match |
+| drop_table | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | n/a | match |
+| create_trigger | SHARE_ROW_EXCLUSIVE | SHARE_ROW_EXCLUSIVE | false | match |
+| enable_trigger | SHARE_ROW_EXCLUSIVE | SHARE_ROW_EXCLUSIVE | false | match |
+| set_storage_param | SHARE_UPDATE_EXCLUSIVE | SHARE_UPDATE_EXCLUSIVE | false | match |
+| set_statistics | SHARE_UPDATE_EXCLUSIVE | SHARE_UPDATE_EXCLUSIVE | false | match |
+| attach_partition | SHARE_UPDATE_EXCLUSIVE | SHARE_UPDATE_EXCLUSIVE | false | match |
+| detach_partition | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | false | match |
+| cluster | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | true | match |
+| refresh_matview | ACCESS_EXCLUSIVE | ACCESS_EXCLUSIVE | true | match |
+| create_index_concurrently | SHARE_UPDATE_EXCLUSIVE | SHARE_UPDATE_EXCLUSIVE | n/a | match |
+| reindex_table_concurrently | SHARE_UPDATE_EXCLUSIVE | SHARE_UPDATE_EXCLUSIVE | n/a | match |

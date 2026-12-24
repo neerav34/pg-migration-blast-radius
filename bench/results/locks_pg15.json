@@ -1,0 +1,385 @@
+{
+ "image": "postgres:15",
+ "rows": [
+  {
+   "case": "add_column_plain",
+   "statement": "ALTER TABLE t ADD COLUMN x int",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "add_column_const_default",
+   "statement": "ALTER TABLE t ADD COLUMN x int DEFAULT 0",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "add_column_volatile",
+   "statement": "ALTER TABLE t ADD COLUMN x float DEFAULT random()",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": true,
+   "relfilenode_changed": true,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "add_column_serial",
+   "statement": "ALTER TABLE t ADD COLUMN x serial",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": true,
+   "relfilenode_changed": true,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "add_column_identity",
+   "statement": "ALTER TABLE t ADD COLUMN x int GENERATED ALWAYS AS IDENTITY",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": true,
+   "relfilenode_changed": true,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "add_column_stored",
+   "statement": "ALTER TABLE t ADD COLUMN x int GENERATED ALWAYS AS (a+1) STORED",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": true,
+   "relfilenode_changed": true,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "drop_column",
+   "statement": "ALTER TABLE t DROP COLUMN pad",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "rename_column",
+   "statement": "ALTER TABLE t RENAME COLUMN b TO bb",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "set_default",
+   "statement": "ALTER TABLE t ALTER COLUMN b SET DEFAULT 1",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "drop_not_null",
+   "statement": "ALTER TABLE t ALTER COLUMN c DROP NOT NULL",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "set_not_null",
+   "statement": "ALTER TABLE t ALTER COLUMN b SET NOT NULL",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "alter_type_int_bigint",
+   "statement": "ALTER TABLE t ALTER COLUMN b TYPE bigint",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": null,
+   "relfilenode_changed": true,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "alter_type_varchar_widen",
+   "statement": "ALTER TABLE t ALTER COLUMN v TYPE varchar(20)",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": null,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "add_check",
+   "statement": "ALTER TABLE t ADD CONSTRAINT ck CHECK (b >= 0)",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "add_check_not_valid",
+   "statement": "ALTER TABLE t ADD CONSTRAINT ck CHECK (b >= 0) NOT VALID",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "validate_constraint",
+   "statement": "ALTER TABLE t VALIDATE CONSTRAINT ck",
+   "predicted_lock": "SHARE_UPDATE_EXCLUSIVE",
+   "actual_lock": "SHARE_UPDATE_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "drop_constraint",
+   "statement": "ALTER TABLE t DROP CONSTRAINT ck",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "add_fk",
+   "statement": "ALTER TABLE t ADD FOREIGN KEY (a) REFERENCES ref (id)",
+   "predicted_lock": "SHARE_ROW_EXCLUSIVE",
+   "actual_lock": "SHARE_ROW_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "add_fk_not_valid",
+   "statement": "ALTER TABLE t ADD FOREIGN KEY (a) REFERENCES ref (id) NOT VALID",
+   "predicted_lock": "SHARE_ROW_EXCLUSIVE",
+   "actual_lock": "SHARE_ROW_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "add_unique",
+   "statement": "ALTER TABLE t ADD CONSTRAINT uq UNIQUE (b)",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "add_primary_key",
+   "statement": "ALTER TABLE t ADD PRIMARY KEY (a)",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "add_unique_using_index",
+   "statement": "ALTER TABLE t ADD CONSTRAINT uq UNIQUE USING INDEX u_b",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "create_index",
+   "statement": "CREATE INDEX i_b ON t (b)",
+   "predicted_lock": "SHARE",
+   "actual_lock": "SHARE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "create_unique_index",
+   "statement": "CREATE UNIQUE INDEX i_b ON t (b)",
+   "predicted_lock": "SHARE",
+   "actual_lock": "SHARE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "drop_index",
+   "statement": "DROP INDEX t_a_idx",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "reindex_table",
+   "statement": "REINDEX TABLE t",
+   "predicted_lock": "SHARE",
+   "actual_lock": "SHARE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "truncate",
+   "statement": "TRUNCATE t",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": true,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "drop_table",
+   "statement": "DROP TABLE t",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": null,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "create_trigger",
+   "statement": "CREATE TRIGGER trg BEFORE INSERT ON t EXECUTE FUNCTION f()",
+   "predicted_lock": "SHARE_ROW_EXCLUSIVE",
+   "actual_lock": "SHARE_ROW_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "enable_trigger",
+   "statement": "ALTER TABLE t DISABLE TRIGGER trg",
+   "predicted_lock": "SHARE_ROW_EXCLUSIVE",
+   "actual_lock": "SHARE_ROW_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "set_storage_param",
+   "statement": "ALTER TABLE t SET (fillfactor = 90)",
+   "predicted_lock": "SHARE_UPDATE_EXCLUSIVE",
+   "actual_lock": "SHARE_UPDATE_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "set_statistics",
+   "statement": "ALTER TABLE t ALTER COLUMN b SET STATISTICS 500",
+   "predicted_lock": "SHARE_UPDATE_EXCLUSIVE",
+   "actual_lock": "SHARE_UPDATE_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "attach_partition",
+   "statement": "ALTER TABLE pt ATTACH PARTITION p2 FOR VALUES FROM (10) TO (20)",
+   "predicted_lock": "SHARE_UPDATE_EXCLUSIVE",
+   "actual_lock": "SHARE_UPDATE_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "detach_partition",
+   "statement": "ALTER TABLE pt DETACH PARTITION p1",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": false,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "cluster",
+   "statement": "CLUSTER t USING t_a_idx",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": true,
+   "relfilenode_changed": true,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "refresh_matview",
+   "statement": "REFRESH MATERIALIZED VIEW mv",
+   "predicted_lock": "ACCESS_EXCLUSIVE",
+   "actual_lock": "ACCESS_EXCLUSIVE",
+   "predicted_rewrite": true,
+   "relfilenode_changed": true,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "create_index_concurrently",
+   "statement": "CREATE INDEX CONCURRENTLY i_s ON t (slow(a))",
+   "predicted_lock": "SHARE_UPDATE_EXCLUSIVE",
+   "actual_lock": "SHARE_UPDATE_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": null,
+   "match": true,
+   "diffs": []
+  },
+  {
+   "case": "reindex_table_concurrently",
+   "statement": "REINDEX TABLE CONCURRENTLY t",
+   "predicted_lock": "SHARE_UPDATE_EXCLUSIVE",
+   "actual_lock": "SHARE_UPDATE_EXCLUSIVE",
+   "predicted_rewrite": false,
+   "relfilenode_changed": null,
+   "match": true,
+   "diffs": []
+  }
+ ]
+}
