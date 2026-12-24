@@ -8,175 +8,407 @@
   "vm_arch": "aarch64",
   "note": "one small Docker VM (Colima, arm64 Mac); absolute seconds differ elsewhere"
  },
- "reps": 1,
+ "reps": 5,
  "cases": [
   {
    "case": "set_not_null",
    "statement": "ALTER TABLE bench_t ALTER COLUMN b SET NOT NULL",
-   "rows": 20000,
-   "table_bytes": 2228224,
-   "index_bytes": 466944,
+   "rows": 500000,
+   "table_bytes": 55099392,
+   "index_bytes": 11255808,
    "basis": "scan",
    "times": [
-    0.00093
+    0.017658,
+    0.016651,
+    0.017432,
+    0.016706,
+    0.017766
    ],
-   "median": 0.00093,
-   "min": 0.00093,
-   "max": 0.00093,
+   "median": 0.017432,
+   "min": 0.016651,
+   "max": 0.017766,
    "model": [
-    0.00657056,
-    0.019854826666666665,
-    0.09456448
+    0.13874848,
+    0.37232928000000004,
+    1.15198784
    ],
    "verdict": "below",
-   "median_over_likely": 0.04683999591702975
+   "median_over_likely": 0.04681877288834227
   },
   {
    "case": "add_check",
    "statement": "ALTER TABLE bench_t ADD CONSTRAINT ck CHECK (b >= 0)",
-   "rows": 20000,
-   "table_bytes": 2228224,
-   "index_bytes": 466944,
+   "rows": 500000,
+   "table_bytes": 55099392,
+   "index_bytes": 11255808,
    "basis": "scan",
    "times": [
-    0.00104
+    0.019287,
+    0.018388,
+    0.018648,
+    0.018012,
+    0.017842
    ],
-   "median": 0.00104,
-   "min": 0.00104,
-   "max": 0.00104,
+   "median": 0.018388,
+   "min": 0.017842,
+   "max": 0.019287,
    "model": [
-    0.00657056,
-    0.019854826666666665,
-    0.09456448
+    0.13874848,
+    0.37232928000000004,
+    1.15198784
    ],
    "verdict": "below",
-   "median_over_likely": 0.05238021048786122
+   "median_over_likely": 0.04938639260388009
   },
   {
    "case": "validate_constraint",
    "statement": "ALTER TABLE bench_t VALIDATE CONSTRAINT ck",
-   "rows": 20000,
-   "table_bytes": 2228224,
-   "index_bytes": 466944,
+   "rows": 500000,
+   "table_bytes": 55099392,
+   "index_bytes": 11255808,
    "basis": "scan",
    "times": [
-    0.000887
+    0.01832,
+    0.019706,
+    0.019361,
+    0.023763,
+    0.058354
    ],
-   "median": 0.000887,
-   "min": 0.000887,
-   "max": 0.000887,
+   "median": 0.019706,
+   "min": 0.01832,
+   "max": 0.058354,
    "model": [
-    0.00657056,
-    0.019854826666666665,
-    0.09456448
+    0.13874848,
+    0.37232928000000004,
+    1.15198784
    ],
    "verdict": "below",
-   "median_over_likely": 0.04467427567570472
+   "median_over_likely": 0.05292626999412992
   },
   {
    "case": "create_index",
    "statement": "CREATE INDEX bench_idx ON bench_t (b)",
-   "rows": 20000,
-   "table_bytes": 2228224,
-   "index_bytes": 466944,
+   "rows": 500000,
+   "table_bytes": 55099392,
+   "index_bytes": 11255808,
    "basis": "index_build",
    "times": [
-    0.004072
+    0.104342,
+    0.08513,
+    0.082811,
+    0.081825,
+    0.076991
    ],
-   "median": 0.004072,
-   "min": 0.004072,
-   "max": 0.004072,
+   "median": 0.082811,
+   "min": 0.076991,
+   "max": 0.104342,
    "model": [
-    0.03813706666666667,
-    0.09412896,
-    0.42137066666666667
+    0.9193232,
+    2.20897568,
+    9.233232000000001
    ],
    "verdict": "below",
-   "median_over_likely": 0.04325980017201932
+   "median_over_likely": 0.0374884163505141
   },
   {
    "case": "add_unique",
    "statement": "ALTER TABLE bench_t ADD CONSTRAINT uq UNIQUE (b)",
-   "rows": 20000,
-   "table_bytes": 2228224,
-   "index_bytes": 466944,
+   "rows": 500000,
+   "table_bytes": 55099392,
+   "index_bytes": 11255808,
    "basis": "index_build",
    "times": [
-    0.003964
+    0.074201,
+    0.076696,
+    0.078412,
+    0.079829,
+    0.072163
    ],
-   "median": 0.003964,
-   "min": 0.003964,
-   "max": 0.003964,
+   "median": 0.076696,
+   "min": 0.072163,
+   "max": 0.079829,
    "model": [
-    0.03813706666666667,
-    0.09412896,
-    0.42137066666666667
+    0.9193232,
+    2.20897568,
+    9.233232000000001
    ],
    "verdict": "below",
-   "median_over_likely": 0.04211243808494219
+   "median_over_likely": 0.03472016495899131
   },
   {
    "case": "add_column_volatile",
    "statement": "ALTER TABLE bench_t ADD COLUMN c double precision DEFAULT random()",
-   "rows": 20000,
-   "table_bytes": 2228224,
-   "index_bytes": 466944,
+   "rows": 500000,
+   "table_bytes": 55099392,
+   "index_bytes": 11255808,
    "basis": "rewrite",
    "times": [
-    0.01161
+    0.350048,
+    0.37868,
+    0.315757,
+    0.318528,
+    0.380565
    ],
-   "median": 0.01161,
-   "min": 0.01161,
-   "max": 0.01161,
+   "median": 0.350048,
+   "min": 0.315757,
+   "max": 0.380565,
    "model": [
-    0.03495584,
-    0.0918352,
-    0.3662112
+    0.83338912,
+    2.132872,
+    7.811100799999999
    ],
    "verdict": "below",
-   "median_over_likely": 0.12642211265397146
+   "median_over_likely": 0.16412049105619092
   },
   {
    "case": "alter_type_bigint",
    "statement": "ALTER TABLE bench_t ALTER COLUMN b TYPE bigint",
-   "rows": 20000,
-   "table_bytes": 2228224,
-   "index_bytes": 466944,
+   "rows": 500000,
+   "table_bytes": 55099392,
+   "index_bytes": 11255808,
    "basis": "rewrite",
    "times": [
-    0.010707
+    0.322017,
+    0.300451,
+    0.31508,
+    0.300935,
+    0.29792
    ],
-   "median": 0.010707,
-   "min": 0.010707,
-   "max": 0.010707,
+   "median": 0.300935,
+   "min": 0.29792,
+   "max": 0.322017,
    "model": [
-    0.03495584,
-    0.0918352,
-    0.3662112
+    0.83338912,
+    2.132872,
+    7.811100799999999
    ],
    "verdict": "below",
-   "median_over_likely": 0.11658928166977367
+   "median_over_likely": 0.14109379278268927
   },
   {
    "case": "drop_column",
    "statement": "ALTER TABLE bench_t DROP COLUMN pad",
-   "rows": 20000,
-   "table_bytes": 2228224,
-   "index_bytes": 466944,
+   "rows": 500000,
+   "table_bytes": 55099392,
+   "index_bytes": 11255808,
    "basis": "metadata",
    "times": [
-    0.00033
+    0.000333,
+    0.000554,
+    0.000335,
+    0.000384,
+    0.000497
    ],
-   "median": 0.00033,
-   "min": 0.00033,
-   "max": 0.00033,
+   "median": 0.000384,
+   "min": 0.000333,
+   "max": 0.000554,
    "model": [
     0.001,
     0.005,
     0.05
    ],
    "verdict": "below",
-   "median_over_likely": 0.066
+   "median_over_likely": 0.07680000000000001
+  },
+  {
+   "case": "set_not_null",
+   "statement": "ALTER TABLE bench_t ALTER COLUMN b SET NOT NULL",
+   "rows": 2000000,
+   "table_bytes": 218718208,
+   "index_bytes": 44949504,
+   "basis": "scan",
+   "times": [
+    0.073391,
+    0.162241,
+    0.081223,
+    0.076602,
+    0.079909
+   ],
+   "median": 0.079909,
+   "min": 0.073391,
+   "max": 0.162241,
+   "model": [
+    0.54779552,
+    1.4631213866666666,
+    4.42436416
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.054615427488249234
+  },
+  {
+   "case": "add_check",
+   "statement": "ALTER TABLE bench_t ADD CONSTRAINT ck CHECK (b >= 0)",
+   "rows": 2000000,
+   "table_bytes": 218718208,
+   "index_bytes": 44949504,
+   "basis": "scan",
+   "times": [
+    0.075215,
+    0.103407,
+    0.084269,
+    0.116986,
+    0.081613
+   ],
+   "median": 0.084269,
+   "min": 0.075215,
+   "max": 0.116986,
+   "model": [
+    0.54779552,
+    1.4631213866666666,
+    4.42436416
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.05759535795726733
+  },
+  {
+   "case": "validate_constraint",
+   "statement": "ALTER TABLE bench_t VALIDATE CONSTRAINT ck",
+   "rows": 2000000,
+   "table_bytes": 218718208,
+   "index_bytes": 44949504,
+   "basis": "scan",
+   "times": [
+    0.077649,
+    0.079833,
+    0.078388,
+    0.081394,
+    0.084783
+   ],
+   "median": 0.079833,
+   "min": 0.077649,
+   "max": 0.084783,
+   "model": [
+    0.54779552,
+    1.4631213866666666,
+    4.42436416
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.05456348374612874
+  },
+  {
+   "case": "create_index",
+   "statement": "CREATE INDEX bench_idx ON bench_t (b)",
+   "rows": 2000000,
+   "table_bytes": 218718208,
+   "index_bytes": 44949504,
+   "basis": "index_build",
+   "times": [
+    0.405055,
+    0.416807,
+    0.400403,
+    0.509297,
+    0.447647
+   ],
+   "median": 0.416807,
+   "min": 0.400403,
+   "max": 0.509297,
+   "model": [
+    3.6463034666666667,
+    8.75372832,
+    36.503034666666665
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.04761479734842856
+  },
+  {
+   "case": "add_unique",
+   "statement": "ALTER TABLE bench_t ADD CONSTRAINT uq UNIQUE (b)",
+   "rows": 2000000,
+   "table_bytes": 218718208,
+   "index_bytes": 44949504,
+   "basis": "index_build",
+   "times": [
+    0.443709,
+    0.38089,
+    0.399305,
+    0.379852,
+    0.350604
+   ],
+   "median": 0.38089,
+   "min": 0.350604,
+   "max": 0.443709,
+   "model": [
+    3.6463034666666667,
+    8.75372832,
+    36.503034666666665
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.04351174563297391
+  },
+  {
+   "case": "add_column_volatile",
+   "statement": "ALTER TABLE bench_t ADD COLUMN c double precision DEFAULT random()",
+   "rows": 2000000,
+   "table_bytes": 218718208,
+   "index_bytes": 44949504,
+   "basis": "rewrite",
+   "times": [
+    1.467775,
+    1.490959,
+    1.561395,
+    1.511997,
+    1.506268
+   ],
+   "median": 1.506268,
+   "min": 1.467775,
+   "max": 1.561395,
+   "model": [
+    3.3119196799999995,
+    8.469588800000002,
+    30.911721600000003
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.1778442892056341
+  },
+  {
+   "case": "alter_type_bigint",
+   "statement": "ALTER TABLE bench_t ALTER COLUMN b TYPE bigint",
+   "rows": 2000000,
+   "table_bytes": 218718208,
+   "index_bytes": 44949504,
+   "basis": "rewrite",
+   "times": [
+    1.552926,
+    1.621145,
+    1.472714,
+    1.573431,
+    1.400687
+   ],
+   "median": 1.552926,
+   "min": 1.400687,
+   "max": 1.621145,
+   "model": [
+    3.3119196799999995,
+    8.469588800000002,
+    30.911721600000003
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.183353175304095
+  },
+  {
+   "case": "drop_column",
+   "statement": "ALTER TABLE bench_t DROP COLUMN pad",
+   "rows": 2000000,
+   "table_bytes": 218718208,
+   "index_bytes": 44949504,
+   "basis": "metadata",
+   "times": [
+    0.00042,
+    0.000335,
+    0.000328,
+    0.000482,
+    0.000337
+   ],
+   "median": 0.000337,
+   "min": 0.000328,
+   "max": 0.000482,
+   "model": [
+    0.001,
+    0.005,
+    0.05
+   ],
+   "verdict": "below",
+   "median_over_likely": 0.0674
   }
  ]
 }
