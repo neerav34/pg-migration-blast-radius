@@ -4,7 +4,7 @@
 
 For each size, each case runs `--reps` times on a freshly built synthetic table; the statement runs
 inside a DO block so the timer covers exactly the time the lock is held (not the wait). Writes
-bench/results/validate.json and bench/results/validate.md (synthetic data only). The README quotes
+bench/results/validate_<warm|cold>.json/.md (synthetic data only). The README quotes
 only that generated markdown. CONCURRENTLY statements cannot run inside DO and are excluded.
 """
 
@@ -46,6 +46,10 @@ CASES = [
     ("alter_type_bigint", "", "ALTER TABLE bench_t ALTER COLUMN b TYPE bigint"),
     ("drop_column", "", "ALTER TABLE bench_t DROP COLUMN pad"),
 ]
+MODES = {
+    "warm": "table in cache (just built and vacuumed)",
+    "cold": "Postgres restarted and VM page cache dropped first (host cache not controlled)",
+}
 _NOTICE = re.compile(r"HOLD_SECONDS=([0-9.]+)")
 
 
@@ -108,16 +112,40 @@ def start(image: str) -> str:
         check=True,
         capture_output=True,
     )
+    try:
+        wait_ready(name)
+    except RuntimeError:
+        stop(name)
+        raise
+    return name
+
+
+def wait_ready(name: str) -> None:
     for _ in range(90):
-        ready = subprocess.run(
+        r = subprocess.run(
             ["docker", "exec", name, "psql", "-U", "postgres", "-c", "select 1"],
             capture_output=True,
         )
-        if ready.returncode == 0:
-            return name
+        if r.returncode == 0:
+            return
         time.sleep(1)
-    stop(name)
     raise RuntimeError("postgres did not start")
+
+
+def go_cold(name: str, image: str) -> None:
+    """Checkpoint, restart Postgres (empties shared_buffers), drop the VM page cache.
+
+    The host's own cache is not controlled, so 'cold' means cold for the VM only.
+    """
+    psql(name, "CHECKPOINT;")
+    subprocess.run(["docker", "restart", name], check=True, capture_output=True)
+    wait_ready(name)
+    subprocess.run(  # throwaway privileged container; only writes the VM's drop_caches knob
+        ["docker", "run", "--rm", "--privileged", "--name", "pgbr-dropcache", "--entrypoint", "sh"]
+        + [image, "-c", "sync; echo 3 > /proc/sys/vm/drop_caches"],
+        check=True,
+        capture_output=True,
+    )
 
 
 def stop(name: str) -> None:
@@ -148,16 +176,23 @@ def environment(name: str, image: str) -> dict[str, Any]:
     }
 
 
-def run(rows_list: list[int], reps: int, image: str) -> dict[str, Any]:
+def run(rows_list: list[int], reps: int, image: str, cold: bool) -> dict[str, Any]:
     name = start(image)
     try:
         pg = int(image.split(":")[1].split(".")[0])
-        out: dict[str, Any] = {"env": environment(name, image), "reps": reps, "cases": []}
+        out: dict[str, Any] = {
+            "env": environment(name, image),
+            "reps": reps,
+            "mode": "cold" if cold else "warm",
+            "cases": [],
+        }
         for rows in rows_list:
             for case, setup, stmt in CASES:
                 times: list[float] = []
                 for _ in range(reps):
                     psql(name, fresh_table_sql(rows, setup))
+                    if cold:
+                        go_cold(name, image)
                     sizes = psql(
                         name,
                         "SELECT pg_table_size('bench_t'), pg_indexes_size('bench_t');",
@@ -200,8 +235,8 @@ def render_markdown(res: dict[str, Any]) -> str:
         f"Measured on `{e['image']}` ({e['server_version'].split(' on ')[0]}), digest "
         f"`{e['image_digest']}`, in a Docker VM with {e['vm_cpus']} CPUs, "
         f"{e['vm_mem_bytes']} bytes RAM, {e['vm_arch']}. Each case: {res['reps']} repetitions on a "
-        "freshly built synthetic table; seconds are the lock-held time of the statement. "
-        "One small VM: absolute seconds will differ elsewhere.",
+        f"freshly built synthetic table, {MODES[res['mode']]}; seconds are the lock-held time "
+        "of the statement. One small VM: absolute seconds will differ elsewhere.",
         "",
         "| case | rows | table bytes | measured median (min-max) s | model low/likely/high s | "
         "median vs model |",
@@ -210,8 +245,8 @@ def render_markdown(res: dict[str, Any]) -> str:
     for c in res["cases"]:
         lo, mid, hi = c["model"]
         lines.append(
-            f"| {c['case']} | {c['rows']} | {c['table_bytes']} | {c['median']:.3f} "
-            f"({c['min']:.3f}-{c['max']:.3f}) | {lo:.3f}/{mid:.3f}/{hi:.3f} | {c['verdict']} |"
+            f"| {c['case']} | {c['rows']} | {c['table_bytes']} | {c['median']:.4f} "
+            f"({c['min']:.4f}-{c['max']:.4f}) | {lo:.3f}/{mid:.3f}/{hi:.3f} | {c['verdict']} |"
         )
     return "\n".join(lines) + "\n"
 
@@ -221,14 +256,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--rows", type=int, nargs="+", default=[500_000, 2_000_000])
     p.add_argument("--reps", type=int, default=5)
     p.add_argument("--image", default=IMAGE)
+    p.add_argument("--cold", action="store_true", help="restart Postgres and drop caches per rep")
     args = p.parse_args(argv)
     if not docker_available():
         print("Docker is not available: nothing was run. The model is NOT validated.")
         return 3
-    res = run(args.rows, args.reps, args.image)
+    res = run(args.rows, args.reps, args.image, args.cold)
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "validate.json").write_text(json.dumps(res, indent=1) + "\n")
-    (RESULTS / "validate.md").write_text(render_markdown(res))
+    (RESULTS / f"validate_{res['mode']}.json").write_text(json.dumps(res, indent=1) + "\n")
+    (RESULTS / f"validate_{res['mode']}.md").write_text(render_markdown(res))
     return 0
 
 

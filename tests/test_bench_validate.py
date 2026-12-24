@@ -27,6 +27,7 @@ def test_cases_classify_to_one_op():
 def test_render_markdown():
     res = {
         "reps": 5,
+        "mode": "cold",
         "env": {
             "image": "postgres:16.11",
             "server_version": "PostgreSQL 16.11 on x",
@@ -49,7 +50,8 @@ def test_render_markdown():
         ],
     }
     md = validate.render_markdown(res)
-    assert "| c | 9 | 8 | 1.000 (0.500-1.500) | 1.000/2.000/3.000 | inside |" in md
+    assert "cold" not in md or "restarted" in md
+    assert "| c | 9 | 8 | 1.0000 (0.5000-1.5000) | 1.000/2.000/3.000 | inside |" in md
 
 
 def test_no_docker(monkeypatch, capsys):
