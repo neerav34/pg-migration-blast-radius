@@ -36,13 +36,13 @@ def test_metadata_only_is_milliseconds():
 )
 def test_basis(sql, basis):
     r = est(sql, tbl(10**9))
-    assert r.estimate and r.estimate.basis == basis and r.estimate.likely > 1
+    assert r.estimate and r.estimate.basis == basis and r.estimate.likely > 0.1
 
 
 def test_known_value():
-    # 1 GB scan at 150 MB/s likely = 6.667 s (+ 5 ms metadata)
+    # 1 GB scan at 1700 MB/s likely (calibrated default, D17) + 5 ms metadata
     r = est("ALTER TABLE t ALTER COLUMN a SET NOT NULL;", tbl(10**9)).estimate
-    assert r and r.likely == pytest.approx(1000 / 150 + 0.005)
+    assert r and r.likely == pytest.approx(1000 / 1700 + 0.005)
 
 
 def test_rewrite_counts_indexes():

@@ -99,11 +99,11 @@ rate, high the slow rate):
 
 | Name | fast / likely / slow (MB/s) | Meaning |
 |---|---|---|
-| scan | 400 / 150 / 50 | sequential read plus per-row check |
-| rewrite | 100 / 40 / 10 | heap copy under ACCESS EXCLUSIVE |
-| index_build | 60 / 25 / 6 | heap bytes processed per second in a build |
-| index_rebuild | 40 / 15 / 5 | existing index bytes rebuilt after a rewrite |
-| metadata | 1 ms / 5 ms / 50 ms | catalog-only change, once the lock is granted |
+| scan | 4000 / 1700 / 50 | sequential read plus per-row check |
+| rewrite | 250 / 150 / 10 | heap copy under ACCESS EXCLUSIVE |
+| index_build | 800 / 350 / 6 | heap bytes processed per second in a build |
+| index_rebuild | 300 / 150 / 5 | existing index bytes rebuilt after a rewrite |
+| metadata | 0.1 ms / 5 ms / 50 ms | catalog-only change, once the lock is granted |
 | concurrent_factor | 2.0 | CONCURRENTLY operations take this multiple (extra passes) |
 
 The defaults are round-number guesses for a modest cloud SSD VM, chosen only so the ranges are wide

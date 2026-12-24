@@ -25,13 +25,13 @@ class Rate:
 
 @dataclass(frozen=True)
 class Assumptions:
-    """Every default is a guess for a modest cloud SSD VM, not a measured value."""
+    """fast/likely calibrated on one small VM (D17); slow is still an unmeasured guess."""
 
-    scan: Rate = Rate(400, 150, 50)  # sequential read + per-row check
-    rewrite: Rate = Rate(100, 40, 10)  # heap copy under ACCESS EXCLUSIVE
-    index_build: Rate = Rate(60, 25, 6)  # heap bytes read per second during a build
-    index_rebuild: Rate = Rate(40, 15, 5)  # existing index bytes rebuilt after a rewrite
-    metadata: tuple[float, float, float] = (0.001, 0.005, 0.05)  # seconds
+    scan: Rate = Rate(4000, 1700, 50)  # sequential read + per-row check
+    rewrite: Rate = Rate(250, 150, 10)  # heap copy under ACCESS EXCLUSIVE
+    index_build: Rate = Rate(800, 350, 6)  # heap bytes read per second during a build
+    index_rebuild: Rate = Rate(300, 150, 5)  # existing index bytes rebuilt after a rewrite
+    metadata: tuple[float, float, float] = (0.0001, 0.005, 0.05)  # seconds
     concurrent_factor: float = 2.0  # CONCURRENTLY does extra passes
 
     def __post_init__(self) -> None:
