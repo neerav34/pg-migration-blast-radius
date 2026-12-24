@@ -13,7 +13,10 @@ from .holdtime import OperationEstimate, estimate_all
 from .snapshot import SnapshotError, load_snapshot
 from .traffic import load_traffic
 
-DISCLAIMER = "estimate from assumed throughputs (docs/SPEC.md); not measured, not validated"
+DISCLAIMER = (
+    "estimate from throughputs calibrated on one small VM (docs/SPEC.md, D17); "
+    "not measured on your database"
+)
 
 
 def _row(e: OperationEstimate) -> dict[str, object]:
@@ -58,8 +61,9 @@ def _text(rows: list[dict[str, object]]) -> str:
 
 
 BLAST_DISCLAIMER = (
-    "blast radius is a range from assumed waits and your traffic numbers; not measured, "
-    "not validated; queued queries assume none time out or retry"
+    "blast radius is a range from assumed waits and your traffic numbers; not measured on "
+    "your database (pile-up checked once, qualitatively); "
+    "queued queries assume no timeouts or retries"
 )
 
 

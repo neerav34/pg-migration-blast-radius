@@ -151,3 +151,52 @@ Only rewrites the classifier already encodes are suggested (CONCURRENTLY variant
 VALIDATE, lock_timeout). They are labelled "not verified", have caveats noted (transaction block,
 unique index), and are not re-run through the model. SET NOT NULL via a CHECK is a known pattern
 but is not encoded in the classifier, so it is not suggested.
+
+## D17. Calibration of default throughputs (milestone 4)
+Measured on `postgres:16.11`, Docker VM with 2 CPUs and 2 GB RAM (Colima, arm64), tables of 500k
+and 2M rows (55 MB and 219 MB), 5 repetitions per case, warm cache and VM-cold cache (Postgres
+restarted and VM page cache dropped; the host's cache was not controlled). Pre-calibration results
+are kept in `bench/results/*_v0.*`. With the original guesses the model was wrong in the slow
+direction: 0 of 16 warm and 2 of 16 cold median results fell inside the low-high range (the two
+were drop_column); the median was 0.035x to 0.20x of the model's likely value (the model was 5x
+to 29x too slow).
+
+Old to new (MB/s, fast/likely/slow): scan 400/150/50 to 4000/1700/50; index_build 60/25/6 to
+800/350/6; rewrite 100/40/10 to 250/150/10; index_rebuild 40/15/5 to 300/150/5; metadata low
+1 ms to 0.1 ms. Slow ends and the metadata high are unchanged because nothing here measured a slow
+disk, a busy server or a large cold table. Likely was set near the VM-cold measurements and fast
+near the warm ones.
+
+Caveats, stated plainly: this is calibration on one small VM, so weak evidence. After calibration
+all 32 median results are inside the range, but that is partly circular (the numbers were fitted to
+this data), and the high end is 13x to 128x above the measured medians, so "inside" is a weak
+statement. The calibrated likely is within 0.44x to 2.04x of the measured median (excluding
+drop_column). A production disk, a table larger than RAM, concurrent load or a different CPU will
+differ; the tool is more likely to under-estimate there than before. Rewrite cases measured
+ALTER TYPE and volatile ADD COLUMN only, with one primary-key index. Scan cases measured SET NOT
+NULL, ADD CHECK, VALIDATE CONSTRAINT; no FK validation, no wide or TOASTed rows. One warm repetition
+(add_unique, 2M rows) reports 999.7 s, which is impossible for that run; I believe a VM clock jump.
+It is kept in the results file rather than removed; the median is unaffected.
+
+## D18. Lock rule table validated on PG 16 only
+`bench/validate_locks.py` ran 38 statements on postgres:16.11, reading pg_locks for the strongest
+mode this backend holds on the table (and on the referenced table for foreign keys) and
+pg_class.relfilenode before and after for rewrites. Result: 38 of 38 matched; no classifier change
+was needed. Two statements (CREATE INDEX CONCURRENTLY, REINDEX TABLE CONCURRENTLY) cannot run in a
+transaction and were observed by polling pg_locks from a second session while a slow index
+expression kept them running. TRUNCATE changes relfilenode but copies no data, so the rewrite
+comparison is skipped for it (relfilenode_changed is still reported as true).
+Not validated: VACUUM, VACUUM FULL, DROP INDEX CONCURRENTLY, DETACH PARTITION CONCURRENTLY,
+REFRESH MATERIALIZED VIEW CONCURRENTLY, other PG versions (the PG<16 branches), and the scan
+flags (not observable through locks). Postgres versions 11 to 15 and 17 to 18 rules are unchecked.
+This supersedes the "not validated against a live server" statements for the listed cases only.
+
+## D19. Pile-up experiment
+`bench/pileup.py`: one transaction holds ACCESS SHARE for 5 s, an ALTER TABLE ADD COLUMN (milliseconds of
+work) is issued at 1 s, and a SELECT is issued every 0.25 s. Probes issued after the ALTER waited
+a median 1.9 s (max 4.2 s) until the holder committed, although the ALTER itself needs only
+milliseconds; probes after the holder committed took 0.08 s. This matches the model's qualitative
+claim (blocked window is wait plus hold, not hold alone) but is one run on one VM and does not test
+the wait or multiplier defaults (10x, 50 ms), the connection-pool flag, or lock_timeout. The script
+starts its probes after issuing the ALTER, so there is no pre-ALTER probe group (a plain SELECT is
+not blocked by ACCESS SHARE anyway). The blast-radius numbers remain assumption-driven.

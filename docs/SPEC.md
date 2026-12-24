@@ -58,8 +58,8 @@ EXCLUSIVE (INSERT/UPDATE/DELETE).
 | unrecognised ALTER TABLE action | ACCESS EXCLUSIVE (worst case) | unknown | no |
 | anything else | none, kind UNKNOWN | no | no |
 
-Sources: the PostgreSQL manual, "Explicit Locking" and the ALTER TABLE notes. The table is verified
-only by unit tests that encode it; it has not yet been checked against a live server (milestone 2).
+Sources: the PostgreSQL manual, "Explicit Locking" and the ALTER TABLE notes. The table was checked against postgres:16.11 for 38 statements on PG 16 only (bench/results/locks.md, D18);
+other versions and unlisted statements remain unit-test-only.
 
 ## Non-goals for milestone 1 (superseded in part by milestone 2 below)
 Hold-time estimates, traffic/blast-radius, CLI, snapshot format, rewrite suggestions.
@@ -67,7 +67,7 @@ Hold-time estimates, traffic/blast-radius, CLI, snapshot format, rewrite suggest
 ## Later milestones
 2. Table-size snapshot format and the hold-time model with documented assumptions.
 3. Traffic snapshot, blocked-query report including lock-queue pile-up (done, below).
-4. A measured validation against a real Postgres (CLI and JSON output arrived in milestone 2).
+4. A measured validation against a real Postgres (done, see Validation below and D17-D19).
 
 ## Milestone 2: snapshot, hold-time model, CLI
 
@@ -83,8 +83,8 @@ after unquoting, lowercasing unquoted parts and defaulting the schema to `public
 `rows` are validated but not used by the model yet.
 
 ### Hold-time model (`pg_blast_radius.holdtime`)
-**These are estimates from assumed throughputs, not measurements. The model has not been validated
-against a real Postgres (see DECISIONS D12).** `estimate_operation(op, table, assumptions)` returns
+**These are estimates. The fast/likely throughputs were calibrated on one small VM in milestone 4
+(D17); the slow ends and the metadata high are still unmeasured guesses.** `estimate_operation(op, table, assumptions)` returns
 `Estimate(low, likely, high, basis)` in seconds, or `None` when no estimate is possible.
 
 | Basis | When | Seconds (per assumption) |
@@ -106,8 +106,8 @@ rate, high the slow rate):
 | metadata | 0.1 ms / 5 ms / 50 ms | catalog-only change, once the lock is granted |
 | concurrent_factor | 2.0 | CONCURRENTLY operations take this multiple (extra passes) |
 
-The defaults are round-number guesses for a modest cloud SSD VM, chosen only so the ranges are wide
-and monotonic. They were not derived from a benchmark. Known gaps: time waiting to acquire the lock
+The fast/likely defaults come from measurements on one 2-CPU, 2 GB Docker VM with a warm or
+VM-cold cache (D17); the slow defaults are unmeasured guesses. Real disks, larger tables and busy servers can be much slower. Known gaps: time waiting to acquire the lock
 (lock queue, long-running transactions) is not included; caches, I/O contention, WAL, constraint
 check cost, column width, TOAST, parallel index builds and hardware are not modelled; a missing
 table gives no estimate; an unknown rewrite is costed as a rewrite; CONCURRENTLY durations are
@@ -121,10 +121,10 @@ every figure "estimate (assumed throughput, not measured)". JSON output has `"di
 `"pg_version"` and an `"operations"` list with kind, table, lock, rewrites_table, scans_table,
 notes and `estimate` (`low`, `likely`, `high`, `basis` or null).
 
-### Validation plan
-`bench/validate.py` creates a synthetic table in a throwaway Postgres container (Docker), runs a
-migration, measures the time ACCESS EXCLUSIVE is held (via a blocked probe query), and prints it
-next to the model range. Status: written, non-Docker parts tested, never run so far.
+### Validation
+`bench/validate.py` (hold time, warm and `--cold`), `bench/validate_locks.py` (lock rule table) and
+`bench/pileup.py` (queueing) run on a throwaway `postgres:16.11` in Docker and write generated
+results to `bench/results/`. Method, numbers and limits: README "Validation" and D17-D19.
 
 ## Milestone 3: traffic snapshot and blast radius
 
@@ -140,7 +140,7 @@ negative, NaN or infinite numbers, duplicate tables or classes, and class qps of
 more than the table's `reads_qps`/`writes_qps` are errors. Table names are normalised the same way.
 
 ### Blast-radius model (`pg_blast_radius.blast`)
-**Ranges from assumptions and your traffic numbers; not measured, not validated (D12, D13).**
+**Ranges from assumptions and your traffic numbers; not measured on a real server beyond one qualitative pile-up run (D13, D19).**
 `blast_for_lock(lock, hold, table_traffic, assumptions)` returns, for one lock on one table, ranges
 (`low`, `likely`, `high`, each non-negative and ordered) for lock wait, blocked window, queries
 queued (reads, writes, per class) and optional pool-exhaustion and lock-timeout flags.
