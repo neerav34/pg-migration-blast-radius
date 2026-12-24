@@ -58,8 +58,8 @@ EXCLUSIVE (INSERT/UPDATE/DELETE).
 | unrecognised ALTER TABLE action | ACCESS EXCLUSIVE (worst case) | unknown | no |
 | anything else | none, kind UNKNOWN | no | no |
 
-Sources: the PostgreSQL manual, "Explicit Locking" and the ALTER TABLE notes. The table was checked against postgres:16.11 for 38 statements on PG 16 only (bench/results/locks.md, D18);
-other versions and unlisted statements remain unit-test-only.
+Sources: the PostgreSQL manual, "Explicit Locking" and the ALTER TABLE notes. The table was checked for 38 statements on postgres 16.11 (bench/results/locks.md) and on the `postgres:14`, `postgres:15` and `postgres:17` images (bench/results/locks_pg14.md, _pg15.md, _pg17.md; D18);
+other majors (11-13, 18) and unlisted statements remain unit-test-only.
 
 ## Non-goals for milestone 1 (superseded in part by milestone 2 below)
 Hold-time estimates, traffic/blast-radius, CLI, snapshot format, rewrite suggestions.

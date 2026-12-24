@@ -178,7 +178,7 @@ NULL, ADD CHECK, VALIDATE CONSTRAINT; no FK validation, no wide or TOASTed rows.
 (add_unique, 2M rows) reports 999.7 s, which is impossible for that run; I believe a VM clock jump.
 It is kept in the results file rather than removed; the median is unaffected.
 
-## D18. Lock rule table validated on PG 16 only
+## D18. Lock rule table validated on PG 14, 15, 16 and 17
 `bench/validate_locks.py` ran 38 statements on postgres:16.11, reading pg_locks for the strongest
 mode this backend holds on the table (and on the referenced table for foreign keys) and
 pg_class.relfilenode before and after for rewrites. Result: 38 of 38 matched; no classifier change
@@ -187,8 +187,13 @@ transaction and were observed by polling pg_locks from a second session while a 
 expression kept them running. TRUNCATE changes relfilenode but copies no data, so the rewrite
 comparison is skipped for it (relfilenode_changed is still reported as true).
 Not validated: VACUUM, VACUUM FULL, DROP INDEX CONCURRENTLY, DETACH PARTITION CONCURRENTLY,
-REFRESH MATERIALIZED VIEW CONCURRENTLY, other PG versions (the PG<16 branches), and the scan
-flags (not observable through locks). Postgres versions 11 to 15 and 17 to 18 rules are unchecked.
+REFRESH MATERIALIZED VIEW CONCURRENTLY, and the scan flags (not observable through locks).
+Postgres 11 to 13 and 18 rules are unchecked.
+The same 38 statements were later run on the `postgres:14`, `postgres:15` and `postgres:17` images
+(floating major tags, so whichever minor was current on 2026-12-25; no digest recorded): 38 of 38
+matched on each, no rule change (bench/results/locks_pg14.md, locks_pg15.md, locks_pg17.md). The
+table sizes and statement set are the same small ones as on 16.11, so this says nothing about wider
+tables or larger row counts.
 This supersedes the "not validated against a live server" statements for the listed cases only.
 
 ## D19. Pile-up experiment

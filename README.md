@@ -40,7 +40,7 @@ for op in analyze(
 - Rule table and API: [docs/SPEC.md](docs/SPEC.md).
 - Limits: the blast radius is a range from guessed defaults (wait times, 10x long-transaction multiplier) and your own qps figures; retries, timeouts and already-busy connections are not modelled. Rewrite suggestions are text only and not verified. A hand-written classifier, not a full SQL parser. Unrecognised statements are reported as
   `UNKNOWN`; unrecognised ALTER TABLE actions are assumed ACCESS EXCLUSIVE. The rules are encoded
-  from the PostgreSQL manual; 38 statements were checked against postgres:16.11 only (see Validation).
+  from the PostgreSQL manual; 38 statements were checked against postgres 14, 15, 16.11 and 17 (see Validation); other majors are not checked.
 
 ## Validation
 
